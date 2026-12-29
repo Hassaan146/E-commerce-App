@@ -1,0 +1,465 @@
+{% extends "base.html" %}
+
+{% block title %}{{ category.name|default:'All Products' }}{% endblock %}
+
+{% block content %}
+<style>
+    .page-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 3rem;
+        min-height: 100vh;
+    }
+
+    .sidebar {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 16px;
+        padding: 2rem;
+        height: fit-content;
+        position: sticky;
+        top: 2rem;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+    }
+
+    .sidebar h2 {
+        color: white;
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        text-align: center;
+    }
+
+    .category-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .category-item {
+        margin-bottom: 0.5rem;
+    }
+
+    .category-link {
+        display: block;
+        padding: 0.75rem 1rem;
+        color: rgba(255, 255, 255, 0.9);
+        text-decoration: none;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        font-weight: 500;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .category-link::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+        transition: left 0.5s ease;
+    }
+
+    .category-link:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateX(5px);
+        color: white;
+    }
+
+    .category-link:hover::before {
+        left: 100%;
+    }
+
+    .category-link.active {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        font-weight: 600;
+    }
+
+    .main-content {
+        padding: 1rem 0;
+    }
+
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #1a202c;
+        margin-bottom: 2rem;
+        text-align: center;
+        position: relative;
+    }
+
+    .page-title::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100px;
+        height: 4px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 2px;
+    }
+
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+
+    .product-card {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        position: relative;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .product-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    .product-image-container {
+        position: relative;
+        height: 250px;
+        overflow: hidden;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+
+    .product-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .product-card:hover .product-image {
+        transform: scale(1.05);
+    }
+
+    .no-image-placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        color: #718096;
+        font-size: 1.1rem;
+        font-weight: 500;
+    }
+
+    .product-info {
+        padding: 1.5rem;
+    }
+
+    .product-name {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+        line-height: 1.3;
+    }
+
+    .product-description {
+        color: #718096;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        margin-bottom: 1rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .product-price {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #667eea;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .price-label {
+        font-size: 0.9rem;
+        color: #a0aec0;
+        font-weight: 400;
+    }
+
+    .product-badge {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #718096;
+    }
+
+    .empty-state-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+    }
+
+    .empty-state-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: #4a5568;
+    }
+
+    .empty-state-description {
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+
+    .products-count {
+        color: #718096;
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+        text-align: center;
+    }
+
+    .filter-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(102, 126, 234, 0.1);
+        color: #667eea;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        margin-bottom: 1rem;
+    }
+
+    .clear-filter {
+        background: none;
+        border: none;
+        color: #667eea;
+        cursor: pointer;
+        padding: 0.25rem;
+        border-radius: 50%;
+        transition: background 0.3s ease;
+    }
+
+    .clear-filter:hover {
+        background: rgba(102, 126, 234, 0.2);
+    }
+
+    @media (max-width: 1024px) {
+        .page-container {
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            padding: 1rem;
+        }
+
+        .sidebar {
+            position: static;
+            width: 100%;
+            margin-bottom: 2rem;
+        }
+
+        .products-grid {
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .products-grid {
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .product-image-container {
+            height: 200px;
+        }
+
+        .product-info {
+            padding: 1rem;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+        }
+    }
+
+    /* Loading animation */
+    .loading {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: #fff;
+        animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+</style>
+
+<div class="page-container">
+    <aside class="sidebar">
+        <h2>Categories</h2>
+        <ul class="category-list">
+            <li class="category-item">
+                <a href="{% url 'product_list' %}" class="category-link {% if not category %}active{% endif %}">
+                    All Products
+                </a>
+            </li>
+            {% for cat in categories %}
+            <li class="category-item">
+                <a href="{% url 'product_list_by_category' cat.slug %}" 
+                   class="category-link {% if category and category.slug == cat.slug %}active{% endif %}">
+                    {{ cat.name }}
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        {% if category %}
+            <h1 class="page-title">{{ category.name }}</h1>
+            <div class="text-center">
+                <span class="filter-badge">
+                    Filtered by: {{ category.name }}
+                    <a href="{% url 'product_list' %}" class="clear-filter" title="Clear filter">
+                        ✕
+                    </a>
+                </span>
+            </div>
+        {% else %}
+            <h1 class="page-title">{% if query %}Results for "{{ query }}"{% else %}All Products{% endif %}</h1>
+        {% endif %}
+
+        {% if products %}
+            <div class="products-count">
+                Showing {{ products|length }} product{{ products|length|pluralize }}
+            </div>
+
+            <div class="products-grid">
+                {% for product in products %}
+                <a href="{% url 'product_detail' product.id product.slug %}" class="product-card">
+                    <div class="product-image-container">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+                        {% else %}
+                            <div class="no-image-placeholder">
+                                📷 No image available
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="product-info">
+                        <h3 class="product-name">{{ product.name }}</h3>
+                        <p class="product-description">{{ product.description|truncatewords:15 }}</p>
+                        <div class="product-price">
+                            <span class="price-label">Price:</span>
+                            <span>${{ product.price }}</span>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">📦</div>
+                <h3 class="empty-state-title">No Products Found</h3>
+                <p class="empty-state-description">
+                    {% if query %}
+                        Nothing matches "{{ query }}".
+                        <br><a href="{% url 'product_list' %}" style="color: #667eea;">Browse all products</a>
+                    {% elif category %}
+                        No products are available in the "{{ category.name }}" category at the moment.
+                        <br><a href="{% url 'product_list' %}" style="color: #667eea;">Browse all products</a>
+                    {% else %}
+                        No products are available at the moment. Please check back later.
+                    {% endif %}
+                </p>
+            </div>
+        {% endif %}
+    </main>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add smooth scrolling for category links
+        const categoryLinks = document.querySelectorAll('.category-link');
+        
+        categoryLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                // Add loading state
+                const originalText = this.textContent;
+                this.innerHTML = `<span class="loading"></span> ${originalText}`;
+                
+                // Note: In a real app, you might want to handle this with AJAX
+                // For now, let the normal navigation proceed
+            });
+        });
+
+        // Add hover effects for product cards
+        const productCards = document.querySelectorAll('.product-card');
+        
+        productCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-8px)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+
+        // Lazy loading for images (if you want to implement it)
+        const images = document.querySelectorAll('.product-image');
+        const imageObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const img = entry.target;
+                    img.style.opacity = '1';
+                    observer.unobserve(img);
+                }
+            });
+        });
+
+        images.forEach(img => {
+            img.style.opacity = '0';
+            img.style.transition = 'opacity 0.3s ease';
+            imageObserver.observe(img);
+            
+            img.addEventListener('load', function() {
+                this.style.opacity = '1';
+            });
+        });
+    });
+</script>
+{% endblock %}

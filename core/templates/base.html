@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<title>{%block title%}E-Commerce{%endblock%}</title>
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		{% load static %}
+		<link href="{% static 'dist/style.css'%}" rel="stylesheet" />
+		<meta name="description" content="Online shop built with Django and Stripe Checkout" />
+		
+		<style>
+			body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+			.flash { max-width: 1200px; margin: 1rem auto; padding: 0.75rem 1rem; border-radius: 8px; background: #fef2f2; color: #991b1b; }
+		</style>
+	</head>
+	<body class="bg-gray-100 text-gray-800 flex flex-col min-h-screen">
+		<header class="shadow-md">{% include "includes/nav.html" %}</header>
+
+		<main class="container mx-auto py-8 flex-grow">
+			{% for message in messages %}<p class="flash" role="alert">{{ message }}</p>{% endfor %}
+			{%block content%}{%endblock%}
+		</main>
+
+		<footer>
+			<div class="container mx-auto p-4 text-center">
+				<p>E-Commerce, a Django demo shop</p>
+			</div>
+		</footer>
+	</body>
+</html>

@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout - Complete Your Order{% endblock %}
+
+
+{% block content %}
+<div class="checkout-container">
+    <div class="checkout-header">
+        <h1>Checkout</h1>
+        <div class="progress-bar">
+            <div class="progress-step active">
+                <span class="step-number">1</span>
+                <span class="step-label">Cart</span>
+            </div>
+            <div class="progress-step active">
+                <span class="step-number">2</span>
+                <span class="step-label">Checkout</span>
+            </div>
+            <div class="progress-step">
+                <span class="step-number">3</span>
+                <span class="step-label">Confirmation</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="checkout-content">
+        <div class="checkout-form">
+            <form method="post" id="checkout-form">
+                {% csrf_token %}
+                
+                <div class="form-section">
+                    <h2>Shipping Information</h2>
+                    <div class="form-grid">
+                        {% for field in form %}
+                            <div class="form-group {% if field.name == 'email' %}full-width{% endif %}">
+                                <label for="{{ field.id_for_label }}" class="form-label">
+                                    {{ field.label }}
+                                    {% if field.field.required %}
+                                        <span class="required">*</span>
+                                    {% endif %}
+                                </label>
+                                {{ field }}
+                                {% if field.errors %}
+                                    <div class="error-message">
+                                        {% for error in field.errors %}
+                                            <span>{{ error }}</span>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>Payment Method</h2>
+                    <p class="text-gray-600 mb-4">You will be securely redirected to Stripe to complete your payment.</p>
+                </div>
+
+                <div class="form-actions">
+                    <a href="{% url 'cart_detail' %}" class="btn btn-secondary">
+                        ← Back to Cart
+                    </a>
+                    <button type="submit" class="btn btn-primary" id="place-order-btn">
+                        <span class="btn-text">Proceed to Payment</span>
+                        <span class="btn-loader" style="display: none;">
+                            <span class="spinner"></span>
+                            Processing...
+                        </span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="order-summary">
+            <div class="summary-card">
+                <h3>Order Summary</h3>
+                
+                {% if cart.items.all %}
+                    <div class="summary-items">
+                        {% for item in cart.items.all %}
+                            <div class="summary-item">
+                                <div class="item-info">
+                                    <span class="item-name">{{ item.product.name }}</span>
+                                    <span class="item-quantity">x{{ item.quantity }}</span>
+                                </div>
+                                <span class="item-price">${{ item.total_price|floatformat:2 }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="summary-totals">
+                    <div class="total-row">
+                        <span>Subtotal:</span>
+                        <span id="subtotal">${{ cart.get_total_price|floatformat:2 }}</span>
+                    </div>
+                    <div class="total-row">
+                        <span>Shipping:</span>
+                        <span id="shipping">Free</span>
+                    </div>
+                     <div class="total-row">
+                        <span>Tax:</span>
+                        <span id="tax">${{ cart.get_tax|floatformat:2 }}</span>
+                    </div>
+                    <div class="total-row final-total">
+                        <span>Total:</span>
+                        <span id="total">${{ cart.get_total_with_tax|floatformat:2 }}</span>
+                    </div>
+                </div>
+
+                <div class="security-info">
+                    <div class="security-badge">
+                        <span class="security-icon">🔒</span>
+                        <span>Secure SSL Encryption</span>
+                    </div>
+                    <p class="security-text">Your payment information is handled securely by Stripe.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Your existing CSS here... it's already great! */
+.checkout-container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+.checkout-header { margin-bottom: 30px; text-align: center; }
+.checkout-header h1 { color: #4f46e5; font-size: 2.5rem; font-weight: 600; margin-bottom: 20px; }
+.progress-bar { display: flex; justify-content: center; margin-bottom: 30px; }
+.progress-step { display: flex; align-items: center; margin: 0 20px; opacity: 0.5; }
+.progress-step.active { opacity: 1; }
+.step-number { background: #e5e7eb; color: #6b7280; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-weight: 600; margin-right: 8px; }
+.progress-step.active .step-number { background: #4f46e5; color: white; }
+.step-label { font-weight: 500; color: #374151; }
+.checkout-content { display: grid; grid-template-columns: 1fr 400px; gap: 40px; }
+.checkout-form { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); height: fit-content; }
+.form-section { margin-bottom: 30px; }
+.form-section h2 { color: #374151; font-size: 1.25rem; font-weight: 600; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #e5e7eb; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.form-group { display: flex; flex-direction: column; }
+.form-group.full-width { grid-column: span 2; }
+.form-label { font-weight: 500; color: #374151; margin-bottom: 5px; font-size: 0.9rem; }
+.required { color: #ef4444; font-weight: 600; }
+.form-group input, .form-group select, .form-group textarea { padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 1rem; transition: border-color 0.3s ease, box-shadow 0.3s ease; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
+.error-message { color: #ef4444; font-size: 0.875rem; margin-top: 5px; }
+.payment-options { display: flex; gap: 15px; }
+.payment-option { flex: 1; border: 2px solid #e5e7eb; border-radius: 8px; padding: 15px; cursor: pointer; transition: all 0.3s ease; }
+.payment-option:hover { border-color: #4f46e5; background: #f8fafc; }
+.payment-option.active { border-color: #4f46e5; background: #eff6ff; }
+.payment-option input[type="radio"] { display: none; }
+.payment-option label { display: flex; align-items: center; cursor: pointer; font-weight: 500; }
+.payment-icon { font-size: 1.5rem; margin-right: 10px; }
+.form-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 30px; gap: 15px; }
+.btn { padding: 12px 24px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; min-width: 120px; text-align: center; }
+.btn-primary { background: #4f46e5; color: white; }
+.btn-primary:hover { background: #4338ca; transform: translateY(-2px); }
+.btn-secondary { background: #6b7280; color: white; }
+.btn-secondary:hover { background: #4b5563; }
+.btn-loader { display: none; }
+.spinner { width: 16px; height: 16px; border: 2px solid #ffffff; border-top: 2px solid transparent; border-radius: 50%; animation: spin 1s linear infinite; margin-right: 8px; }
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+.order-summary { position: sticky; top: 20px; height: fit-content; }
+.summary-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); }
+.summary-card h3 { color: #374151; font-size: 1.25rem; font-weight: 600; margin-bottom: 20px; text-align: center; }
+.summary-items { margin-bottom: 20px; }
+.summary-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f3f4f6; }
+.item-info { display: flex; flex-direction: column; }
+.item-name { font-weight: 500; color: #374151; }
+.item-quantity { font-size: 0.875rem; color: #6b7280; }
+.item-price { font-weight: 600; color: #374151; }
+.summary-totals { border-top: 2px solid #e5e7eb; padding-top: 15px; }
+.total-row { display: flex; justify-content: space-between; margin-bottom: 10px; color: #374151; }
+.final-total { font-size: 1.1rem; font-weight: 600; color: #4f46e5; border-top: 1px solid #e5e7eb; padding-top: 10px; margin-top: 10px; }
+.security-info { margin-top: 20px; padding-top: 20px; border-top: 1px solid #e5e7eb; }
+.security-badge { display: flex; align-items: center; justify-content: center; margin-bottom: 10px; color: #059669; font-weight: 500; }
+.security-icon { margin-right: 8px; }
+.security-text { font-size: 0.875rem; color: #6b7280; text-align: center; line-height: 1.4; }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('checkout-form');
+    const submitBtn = document.getElementById('place-order-btn');
+    const btnText = submitBtn.querySelector('.btn-text');
+    const btnLoader = submitBtn.querySelector('.btn-loader');
+
+    form.addEventListener('submit', function(e) {
+        // Show loading state when form is submitted
+        submitBtn.disabled = true;
+        btnText.style.display = 'none';
+        btnLoader.style.display = 'inline-flex'; // Use inline-flex for proper alignment
+    });
+});
+</script>
+{% endblock %}

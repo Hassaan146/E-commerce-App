@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{% if order.paid %}Payment received{% else %}Payment pending{% endif %}{% endblock %}
+
+{% block content %}
+<div class="success-container">
+    <div class="success-icon">{% if order.paid %}✅{% else %}⏳{% endif %}</div>
+    <h1 class="success-heading">{% if order.paid %}Payment received{% else %}Waiting for Stripe{% endif %}</h1>
+    <p class="success-message">{% if order.paid %}Thank you for your purchase. Order #{{ order.id }} is paid.{% else %}Stripe has not confirmed the payment for order #{{ order.id }} yet. Refresh this page in a minute.{% endif %}</p>
+    <a href="{% url 'product_list' %}" class="success-btn">Continue Shopping</a>
+</div>
+
+<style>
+.success-container {
+    max-width: 600px;
+    margin: 60px auto;
+    padding: 40px;
+    background-color: #f0fdf4;
+    border: 2px solid #bbf7d0;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+}
+.success-icon {
+    font-size: 4rem;
+    color: #16a34a;
+    margin-bottom: 20px;
+}
+.success-heading {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #166534;
+    margin-bottom: 10px;
+}
+.success-message {
+    font-size: 1.1rem;
+    color: #14532d;
+    margin-bottom: 30px;
+}
+.success-btn {
+    background-color: #16a34a;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background-color 0.3s ease;
+}
+.success-btn:hover {
+    background-color: #15803d;
+}
+</style>
+{% endblock %}

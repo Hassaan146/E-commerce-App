@@ -1,0 +1,154 @@
+[
+  {
+    "model": "home.category",
+    "pk": 1,
+    "fields": {
+      "name": "Pants",
+      "slug": "pants"
+    }
+  },
+  {
+    "model": "home.category",
+    "pk": 2,
+    "fields": {
+      "name": "Shirts",
+      "slug": "shirts"
+    }
+  },
+  {
+    "model": "home.category",
+    "pk": 3,
+    "fields": {
+      "name": "Jackets",
+      "slug": "jackets"
+    }
+  },
+  {
+    "model": "home.category",
+    "pk": 4,
+    "fields": {
+      "name": "Dress",
+      "slug": "dress"
+    }
+  },
+  {
+    "model": "home.products",
+    "pk": 1,
+    "fields": {
+      "category": 2,
+      "name": "Dress Shirt",
+      "slug": "dress-shirt",
+      "description": "Elevate your wardrobe with this premium cotton dress shirt, tailored in a modern slim fit for a sharp, clean look. Crafted from breathable, wrinkle-resistant fabric, it offers all-day comfort whether you're at the office, at a formal event, or on a night out. Features include a crisp collar, buttoned cuffs, and a subtle texture that adds sophistication. Available in multiple colors and sizes to suit every style.",
+      "price": "12.00",
+      "available": true,
+      "image": "products/2.jpg",
+      "created": "2025-07-14T00:00:00Z",
+      "updated": "2025-07-14T00:00:00Z"
+    }
+  },
+  {
+    "model": "home.products",
+    "pk": 2,
+    "fields": {
+      "category": 3,
+      "name": "Leather Jacket",
+      "slug": "leather-jacket",
+      "description": "Crafted from 100% genuine leather, this timeless jacket combines rugged durability with refined style. Featuring a smooth inner lining, front zipper closure, multiple functional pockets, and a tailored fit, it’s designed for both comfort and confidence. Perfect for casual outings or evening rides, this jacket ages beautifully with wear, making it a staple piece for any wardrobe. Available in classic black and vintage brown.",
+      "price": "99.00",
+      "available": true,
+      "image": "products/leather.jpg",
+      "created": "2025-07-14T00:00:00Z",
+      "updated": "2025-07-14T00:00:00Z"
+    }
+  },
+  {
+    "model": "home.products",
+    "pk": 3,
+    "fields": {
+      "category": 3,
+      "name": "Leather Jacket",
+      "slug": "leather-jacket",
+      "description": "Turn heads with this handcrafted leather jacket, designed for those who lead with confidence. Made from premium full-grain leather, it features a buttery-smooth finish, modern tailored cut, and an ultra-soft interior lining for maximum comfort. Classic yet bold, this jacket brings a touch of rebellion and sophistication to any outfit — whether you're out on the town or riding under city lights. With age, it develops a unique patina that tells your story. Engineered for durability. Built for legacy.",
+      "price": "104.00",
+      "available": true,
+      "image": "products/leather2.webp",
+      "created": "2025-07-14T00:00:00Z",
+      "updated": "2025-07-14T00:00:00Z"
+    }
+  },
+  {
+    "model": "home.products",
+    "pk": 4,
+    "fields": {
+      "category": 1,
+      "name": "Shorts",
+      "slug": "shorts",
+      "description": "Be ready for anything with these smart convertible pant-shorts. Designed for adventure and daily wear alike, they feature a durable, lightweight fabric with moisture-wicking technology. The zip-off design easily transforms full-length pants into breathable shorts in seconds — perfect for shifting temperatures or outdoor activity. With multiple utility pockets, a comfortable stretch waistband, and a modern athletic cut, these pant-shorts offer unbeatable flexibility, style, and function in one.",
+      "price": "29.00",
+      "available": true,
+      "image": "products/c50d068b-f425-44c8-9978-432494f1c0d9.webp",
+      "created": "2025-07-14T00:00:00Z",
+      "updated": "2025-07-14T00:00:00Z"
+    }
+  },
+  {
+    "model": "home.products",
+    "pk": 5,
+    "fields": {
+      "category": 3,
+      "name": "Leather Jacket",
+      "slug": "leather-jacket",
+      "description": "Engineered for icons, not trends. The Elite Series Leather Jacket is crafted from the world’s finest full-grain Italian leather, hand-finished for a deep, rich texture that speaks of power and precision. Every stitch is a statement — tailored to perfection with a structured silhouette, breathable satin lining, and artisanal hardware forged for durability. This isn't just a jacket — it's an investment in identity. Built to age with grace, worn to command presence. Worn by few, remembered by all.",
+      "price": "129.00",
+      "available": true,
+      "image": "products/leather3.jpg",
+      "created": "2025-07-14T00:00:00Z",
+      "updated": "2025-07-14T00:00:00Z"
+    }
+  },
+  {
+    "model": "home.products",
+    "pk": 6,
+    "fields": {
+      "category": 2,
+      "name": "Black Shirt",
+      "slug": "black-shirt",
+      "description": "Redefine your essentials with the Signature Cotton Shirt — a modern classic designed for the sophisticated wardrobe. Made from long-staple, breathable cotton, it offers a crisp finish with a luxuriously soft touch. The tailored fit complements your silhouette without restricting movement, while the reinforced collar and double-stitched cuffs add a sharp, enduring structure. Whether you're in the boardroom or heading out for a dinner date, this shirt ensures you stay effortlessly polished and comfortable all day.",
+      "price": "24.00",
+      "available": true,
+      "image": "products/T-Shirt.png",
+      "created": "2025-07-14T00:00:00Z",
+      "updated": "2025-07-14T00:00:00Z"
+    }
+  },
+  {
+    "model": "home.products",
+    "pk": 7,
+    "fields": {
+      "category": 4,
+      "name": "Blue Dress",
+      "slug": "blue-dress",
+      "description": "Step into timeless elegance with the Luxe Silhouette Dress — a perfect blend of sophistication and modern femininity. Crafted from premium, breathable fabric that drapes beautifully, this dress features a flattering A-line cut, delicate seams, and a flowy hem that moves with grace. The minimalist design is elevated by subtle details like a hidden zipper, tailored waistline, and soft inner lining for all-day comfort. Whether it's a formal evening, wedding, or a stylish brunch, this dress makes a statement without saying a word.",
+      "price": "279.00",
+      "available": true,
+      "image": "products/dress2.jpg",
+      "created": "2025-07-14T00:00:00Z",
+      "updated": "2025-07-14T00:00:00Z"
+    }
+  },
+  {
+    "model": "home.products",
+    "pk": 8,
+    "fields": {
+      "category": 4,
+      "name": "Green Dress",
+      "slug": "green-dress",
+      "description": "More than a dress — it’s an experience. The Eternelle Dress is designed for the woman who walks with quiet power and unmistakable grace. Tailored from a luxurious, weightless fabric that glides with your every step, it features a sculpted bodice, a flowing silhouette, and artful draping that flatters from every angle. Hand-finished stitching, a hidden zip closure, and a touch of stretch create a flawless fit — as if it were made just for you. Perfect for unforgettable evenings, candlelit events, or moments where elegance must speak without a word.\r\n\r\nThis isn’t fashion. It’s timeless confidence, woven.",
+      "price": "269.00",
+      "available": true,
+      "image": "products/green.jpg",
+      "created": "2025-07-14T00:00:00Z",
+      "updated": "2025-07-14T00:00:00Z"
+    }
+  }
+]

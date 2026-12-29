@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}Order #{{ order.id }}{% endblock %}
+
+{% block content %}
+<div class="confirmation-container">
+    <div class="confirmation-card">
+        <div class="card-header">
+            <div class="success-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <h1 class="card-title">{% if order.paid %}Payment received{% else %}Order saved, not paid yet{% endif %}</h1>
+            <p class="card-subtitle">{% if order.paid %}Thank you for your purchase.{% elif can_pay %}Finish the payment to complete your order.{% else %}Payments are switched off in this demo.{% endif %}</p>
+        </div>
+
+        <div class="order-details">
+            <div class="order-info">
+                <span>Order ID:</span>
+                <strong>#{{ order.id }}</strong>
+            </div>
+            <div class="order-info">
+                <span>Order Date:</span>
+                <strong>{{ order.created_at|date:"F d, Y" }}</strong>
+            </div>
+        </div>
+
+        <div class="order-items">
+            <h3 class="section-title">Items Ordered</h3>
+            <table class="items-table">
+                <tbody>
+                    {% for item in order.items.all %}
+                    <tr class="item-row">
+                        <td>
+                            <span class="item-name">{{ item.product.name }}</span>
+                            <span class="item-quantity">Qty: {{ item.quantity }}</span>
+                        </td>
+                        <td class="item-price">
+                            ${{ item.get_cost|floatformat:2 }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="order-summary">
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span>${{ order.get_total_cost|floatformat:2 }}</span>
+            </div>
+            <div class="summary-row">
+                <span>Tax</span>
+                <span>${{ order.tax|floatformat:2 }}</span>
+            </div>
+            <div class="summary-row total">
+                <strong>{% if order.paid %}Total paid{% else %}Total due{% endif %}</strong>
+                <strong>${{ order.get_total_with_tax|floatformat:2 }}</strong>
+            </div>
+        </div>
+        
+        <div class="shipping-info">
+            <h3 class="section-title">Shipping to</h3>
+            <div class="address-box">
+                <strong>{{ order.full_name }}</strong><br>
+                {{ order.address }}<br>
+                {{ order.email }}
+            </div>
+        </div>
+
+        <div class="card-footer">
+            {% if can_pay %}
+            <form action="{% url 'order_pay' order.id %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn-shop">Pay now</button>
+            </form>
+            {% endif %}
+            <a href="{% url 'product_list' %}" class="btn-shop">
+                Continue Shopping
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+.confirmation-container {
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 20px;
+    font-family: sans-serif;
+}
+.confirmation-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+.card-header {
+    background: #f0fdf4; /* Light green background */
+    padding: 30px 20px;
+    text-align: center;
+    border-bottom: 1px solid #dcfce7;
+}
+.success-icon {
+    color: #22c55e; /* Green color */
+    margin: 0 auto 15px;
+    width: fit-content;
+}
+.card-title {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: #166534; /* Darker green */
+    margin-bottom: 5px;
+}
+.card-subtitle {
+    font-size: 1rem;
+    color: #15803d;
+}
+.order-details {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 20px;
+    background: #fafafa;
+    border-bottom: 1px solid #eee;
+    font-size: 0.9rem;
+}
+.order-info {
+    color: #555;
+}
+.order-info strong {
+    color: #111;
+}
+.section-title {
+    font-weight: 600;
+    color: #333;
+    padding: 15px 20px 5px;
+    font-size: 1rem;
+}
+.items-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.item-row td {
+    padding: 12px 20px;
+    border-bottom: 1px solid #f3f4f6;
+}
+.item-name {
+    display: block;
+    font-weight: 500;
+    color: #374151;
+}
+.item-quantity {
+    font-size: 0.875rem;
+    color: #6b7280;
+}
+.item-price {
+    text-align: right;
+    font-weight: 600;
+    color: #374151;
+}
+.order-summary {
+    padding: 15px 20px;
+    background: #f9fafb;
+    border-top: 1px solid #f3f4f6;
+}
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    color: #6b7280;
+}
+.summary-row.total {
+    font-size: 1.1rem;
+    padding-top: 10px;
+    margin-top: 5px;
+    border-top: 2px solid #e5e7eb;
+    color: #111827;
+}
+.shipping-info {
+    padding-bottom: 20px;
+}
+.address-box {
+    margin: 0 20px;
+    padding: 15px;
+    background: #f9fafb;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    color: #374151;
+    line-height: 1.5;
+}
+.card-footer {
+    padding: 20px;
+    text-align: center;
+    background: #f9fafb;
+    border-top: 1px solid #eee;
+}
+.btn-shop {
+    display: inline-block;
+    background: #4f46e5;
+    color: white;
+    padding: 12px 25px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+.btn-shop:hover {
+    background: #4338ca;
+    transform: translateY(-2px);
+}
+.footer-text {
+    margin-top: 15px;
+    font-size: 0.875rem;
+    color: #6b7280;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,381 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<style>
+    .product-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3rem;
+        align-items: start;
+    }
+
+    .product-image-container {
+        position: relative;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+
+    .product-image {
+        width: 100%;
+        height: auto;
+        max-height: 80vh;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .product-image:hover {
+        transform: scale(1.02);
+    }
+
+    .no-image-placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 400px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        font-size: 1.2rem;
+        font-weight: 500;
+    }
+
+    .product-info {
+        padding: 1rem 0;
+    }
+
+    .product-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #1a202c;
+        margin-bottom: 1rem;
+        line-height: 1.2;
+    }
+
+    .product-description {
+        font-size: 1.1rem;
+        color: #4a5568;
+        line-height: 1.6;
+        margin-bottom: 2rem;
+    }
+
+    .product-price {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #667eea;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .price-label {
+        font-size: 1rem;
+        color: #718096;
+        font-weight: 400;
+    }
+
+    .add-to-cart-form {
+        margin-bottom: 2rem;
+    }
+
+    .add-to-cart-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 8px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .add-to-cart-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .add-to-cart-btn:active {
+        transform: translateY(0);
+    }
+
+    .add-to-cart-btn:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .btn-loading {
+        position: relative;
+        color: transparent;
+    }
+
+    .btn-loading::after {
+        content: "";
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        top: 50%;
+        left: 50%;
+        margin-left: -10px;
+        margin-top: -10px;
+        border: 2px solid #ffffff;
+        border-radius: 50%;
+        border-top-color: transparent;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    .message {
+        margin-top: 1rem;
+        padding: 1rem;
+        border-radius: 8px;
+        font-weight: 500;
+        opacity: 0;
+        transform: translateY(-10px);
+        transition: all 0.3s ease;
+    }
+
+    .message.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .message.success {
+        background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        color: white;
+        border: 1px solid #38a169;
+    }
+
+    .message.error {
+        background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+        color: white;
+        border: 1px solid #e53e3e;
+    }
+
+    .quantity-selector {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .quantity-label {
+        font-weight: 600;
+        color: #2d3748;
+    }
+
+    .quantity-input {
+        width: 80px;
+        padding: 0.5rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 6px;
+        text-align: center;
+        font-weight: 600;
+        transition: border-color 0.3s ease;
+    }
+
+    .quantity-input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .quantity-btn {
+        background: #f7fafc;
+        border: 2px solid #e2e8f0;
+        width: 40px;
+        height: 40px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: 700;
+        color: #4a5568;
+    }
+
+    .quantity-btn:hover {
+        background: #edf2f7;
+        border-color: #cbd5e0;
+    }
+
+    .quantity-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    @media (max-width: 768px) {
+        .product-container {
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            padding: 1rem;
+        }
+
+        .product-title {
+            font-size: 2rem;
+        }
+
+        .product-price {
+            font-size: 1.5rem;
+        }
+    }
+</style>
+
+<div class="product-container">
+    <div class="product-image-container">
+        {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+        {% else %}
+            <div class="no-image-placeholder">
+                <span>📷 Image not available</span>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="product-info">
+        <h1 class="product-title">{{ product.name }}</h1>
+        
+        <p class="product-description">{{ product.description }}</p>
+        
+        <div class="product-price">
+            <span class="price-label">Price:</span>
+            <span>${{ product.price }}</span>
+        </div>
+
+        <form action="{% url 'add_cart' product.id %}" method="post" id="add-to-cart-form" class="add-to-cart-form">
+            {% csrf_token %}
+            
+            <div class="quantity-selector">
+                <label class="quantity-label">Quantity:</label>
+                <button type="button" class="quantity-btn" id="decrease-qty">−</button>
+                <input type="number" name="quantity" value="1" min="1" max="99" class="quantity-input" id="quantity-input">
+                <button type="button" class="quantity-btn" id="increase-qty">+</button>
+            </div>
+
+            <button type="submit" class="add-to-cart-btn" id="add-to-cart-btn">
+                Add to Cart
+            </button>
+        </form>
+
+        <div id="message" class="message"></div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('add-to-cart-form');
+        const button = document.getElementById('add-to-cart-btn');
+        const messageElement = document.getElementById('message');
+        const quantityInput = document.getElementById('quantity-input');
+        const decreaseBtn = document.getElementById('decrease-qty');
+        const increaseBtn = document.getElementById('increase-qty');
+
+        // Quantity controls
+        decreaseBtn.addEventListener('click', function() {
+            const currentValue = parseInt(quantityInput.value);
+            if (currentValue > 1) {
+                quantityInput.value = currentValue - 1;
+            }
+        });
+
+        increaseBtn.addEventListener('click', function() {
+            const currentValue = parseInt(quantityInput.value);
+            if (currentValue < 99) {
+                quantityInput.value = currentValue + 1;
+            }
+        });
+
+        // Validate quantity input
+        quantityInput.addEventListener('input', function() {
+            let value = parseInt(this.value);
+            if (isNaN(value) || value < 1) {
+                this.value = 1;
+            } else if (value > 99) {
+                this.value = 99;
+            }
+        });
+
+        // Form submission
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            // Show loading state
+            button.classList.add('btn-loading');
+            button.disabled = true;
+            messageElement.classList.remove('show', 'success', 'error');
+
+            const url = form.action;
+            const formData = new FormData(form);
+
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': formData.get('csrfmiddlewaretoken')
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Remove loading state
+                button.classList.remove('btn-loading');
+                button.disabled = false;
+
+                // Show message
+                if (data.success) {
+                    messageElement.textContent = data.message || 'Item added to cart successfully!';
+                    messageElement.classList.add('success');
+                    updateCartBadge(data.count);
+                    
+                    // Temporarily change button text
+                    const originalText = button.textContent;
+                    button.textContent = '✓ Added!';
+                    setTimeout(() => {
+                        button.textContent = originalText;
+                    }, 2000);
+                } else {
+                    messageElement.textContent = data.message || 'Failed to add item to cart';
+                    messageElement.classList.add('error');
+                }
+                
+                messageElement.classList.add('show');
+                
+                // Hide message after 5 seconds
+                setTimeout(() => {
+                    messageElement.classList.remove('show');
+                }, 5000);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                
+                // Remove loading state
+                button.classList.remove('btn-loading');
+                button.disabled = false;
+                
+                // Show error message
+                messageElement.textContent = 'An error occurred. Please try again.';
+                messageElement.classList.add('error', 'show');
+                
+                setTimeout(() => {
+                    messageElement.classList.remove('show');
+                }, 5000);
+            });
+        });
+    });
+</script>
+{% endblock %}
